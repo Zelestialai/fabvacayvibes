@@ -6,7 +6,7 @@ const V2 = 'https://api.ownerrez.com/v2'
 export async function POST(request: NextRequest) {
   // Only allow with admin secret
   const secret = request.headers.get('x-admin-secret')
-  if (secret !== 'fabvacay-admin-2026') {
+  if (secret !== (process.env.ADMIN_SECRET || 'fabvacay-admin-2026')) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 

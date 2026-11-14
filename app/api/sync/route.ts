@@ -21,21 +21,20 @@ function publicReviewerName(raw: unknown): string {
 // so a bad response never wipes previously synced data with an empty list.
 async function fetchReviews(propertyId: number, headers: Record<string, string>): Promise<{ reviews: ReturnType<typeof mapReviews> | null; error?: string }> {
   const items: Array<Record<string, unknown>> = []
-  const limit = 100
-  for (let page = 0; page < 20; page++) {
-    const res = await fetch(
-      `https://api.ownerrez.com/v2/reviews?property_ids=${propertyId}&limit=${limit}&offset=${page * limit}`,
-      { headers }
-    )
+  // First page without offset, then follow next_page_url exactly as returned (offset is being removed).
+  let nextUrl: string | null = `https://api.ownerrez.com/v2/reviews?property_ids=${propertyId}&limit=100`
+  let pages = 0
+  while (nextUrl && pages++ < 20) {
+    const res: Response = await fetch(nextUrl, { headers })
     if (!res.ok) {
       const detail = (await res.text().catch(() => '')).slice(0, 200)
       const error = `HTTP ${res.status} ${detail}`
-      return page === 0 || items.length === 0 ? { reviews: null, error } : { reviews: mapReviews(items), error }
+      return items.length === 0 ? { reviews: null, error } : { reviews: mapReviews(items), error }
     }
     const data = await res.json()
-    const batch: Array<Record<string, unknown>> = data?.items || []
-    items.push(...batch)
-    if (batch.length < limit) break
+    items.push(...((data?.items || []) as Array<Record<string, unknown>>))
+    const next: string | null = data?.next_page_url || null
+    nextUrl = next ? new URL(next, 'https://api.ownerrez.com').toString() : null
   }
   return { reviews: mapReviews(items) }
 }
@@ -58,9 +57,13 @@ function isAuthorized(request: NextRequest) {
   const authHeader = request.headers.get('authorization')
   const url = new URL(request.url)
   const querySecret = url.searchParams.get('secret')
-  return authHeader === `Bearer ${process.env.CRON_SECRET}` ||
+  const cronSecret = process.env.CRON_SECRET
+  // Set SYNC_SECRET in Vercel to replace the legacy fallback below.
+  const syncSecret = process.env.SYNC_SECRET || 'fabvacay-sync-2026'
+  return (!!cronSecret && authHeader === `Bearer ${cronSecret}`) ||
+    // NOTE: x-vercel-cron can be sent by anyone; remove once CRON_SECRET is set in Vercel.
     request.headers.get('x-vercel-cron') === '1' ||
-    querySecret === 'fabvacay-sync-2026'
+    querySecret === syncSecret
 }
 
 export async function GET(request: NextRequest) {

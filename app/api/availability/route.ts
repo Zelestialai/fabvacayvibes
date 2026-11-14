@@ -35,14 +35,16 @@ export async function GET(request: NextRequest) {
 
   try {
     let allPropertyBookings: Record<string, unknown>[] = []
-    let offset = 0
-    const limit = 100
-    let hasMore = true
 
-    // Paginate until we have all records (API returns all properties, we filter client-side)
-    while (hasMore) {
-      const url = `https://api.ownerrez.com/v2/bookings?since_utc=${formatDate(since)}&limit=${limit}&offset=${offset}`
-      const res = await fetch(url, { headers, cache: 'no-store' })
+    // OwnerRez v2 list pagination: request the first page WITHOUT offset, then follow
+    // next_page_url exactly as returned until it is absent (offset>0 is rejected from Jan 5 2027).
+    // Filters stay identical on every page; property_ids keeps this to the one property.
+    let nextUrl: string | null =
+      `https://api.ownerrez.com/v2/bookings?property_ids=${propertyId}&since_utc=${formatDate(since)}&limit=100`
+    let pages = 0
+
+    while (nextUrl && pages++ < 20) {
+      const res: Response = await fetch(nextUrl, { headers, cache: 'no-store' })
 
       if (!res.ok) {
         const errText = await res.text()
@@ -52,16 +54,11 @@ export async function GET(request: NextRequest) {
       const data = await res.json()
       const items: Record<string, unknown>[] = data.items || []
 
-      // Filter to only this property
-      const propertyItems = items.filter(b => b.property_id === propertyId)
-      allPropertyBookings = allPropertyBookings.concat(propertyItems)
+      // Defensive client-side filter in case the API returns other properties
+      allPropertyBookings = allPropertyBookings.concat(items.filter(b => b.property_id === propertyId))
 
-      // If we got a full page, there may be more
-      hasMore = items.length === limit
-      offset += limit
-
-      // Safety cap
-      if (offset >= 2000) break
+      const next: string | null = data.next_page_url || null
+      nextUrl = next ? new URL(next, 'https://api.ownerrez.com').toString() : null
     }
 
     const today = formatDate(new Date())

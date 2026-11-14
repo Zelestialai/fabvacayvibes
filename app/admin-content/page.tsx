@@ -8,7 +8,6 @@ const NAMES: Record<string, string> = {
   'sierra-crest-haven': 'Sierra Crest Haven',
   'broadleaf':          'Broadleaf',
 }
-const SECRET = 'fabvacay-admin-2026'
 
 export default function AdminContentPage() {
   const [auth, setAuth] = useState(false)
@@ -18,18 +17,23 @@ export default function AdminContentPage() {
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [loginError, setLoginError] = useState('')
 
-  useEffect(() => {
-    if (auth) loadDescriptions()
-  }, [auth])
-
-  async function loadDescriptions() {
+  // The password is verified server-side; no secret lives in this file.
+  async function login() {
     setLoading(true)
+    setLoginError('')
     try {
-      const res = await fetch('/api/content', { headers: { 'x-admin-secret': SECRET } })
-      const data = await res.json()
-      setDescriptions(data || {})
-    } catch {}
+      const res = await fetch('/api/content', { headers: { 'x-admin-secret': password } })
+      if (!res.ok) {
+        setLoginError('Incorrect password')
+      } else {
+        setDescriptions((await res.json()) || {})
+        setAuth(true)
+      }
+    } catch {
+      setLoginError('Could not sign in')
+    }
     setLoading(false)
   }
 
@@ -37,7 +41,7 @@ export default function AdminContentPage() {
     setSaving(true)
     await fetch('/api/content', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-admin-secret': SECRET },
+      headers: { 'Content-Type': 'application/json', 'x-admin-secret': password },
       body: JSON.stringify({ slug: selected, description: descriptions[selected] || '' }),
     })
     setSaving(false)
@@ -51,12 +55,13 @@ export default function AdminContentPage() {
         <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 28, color: '#F4A23A', marginBottom: 8 }}>Admin Access</h1>
         <p style={{ fontSize: 13, color: 'rgba(253,246,236,0.5)', marginBottom: 24 }}>Enter password to manage property descriptions</p>
         <input type="password" value={password} onChange={e => setPassword(e.target.value)}
-          onKeyDown={e => e.key === 'Enter' && password === SECRET && setAuth(true)}
+          onKeyDown={e => e.key === 'Enter' && login()}
           placeholder="Password" style={{ width: '100%', padding: '12px 16px', background: 'rgba(253,246,236,0.05)', border: '1px solid rgba(244,162,58,0.25)', borderRadius: 2, color: '#FDF6EC', fontFamily: 'DM Sans, sans-serif', fontSize: 14, outline: 'none', boxSizing: 'border-box', marginBottom: 12 }} />
-        <button onClick={() => password === SECRET && setAuth(true)}
+        <button onClick={login} disabled={loading}
           style={{ width: '100%', padding: '12px', background: '#F4A23A', color: '#1E0F45', border: 'none', borderRadius: 2, fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
-          Sign In
+          {loading ? 'Checking...' : 'Sign In'}
         </button>
+        {loginError && <p style={{ fontSize: 12, color: '#f87171', marginTop: 12 }}>{loginError}</p>}
       </div>
     </div>
   )

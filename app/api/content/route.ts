@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { put, list } from '@vercel/blob'
 
-const SECRET = 'fabvacay-admin-2026'
+// Set ADMIN_SECRET in Vercel to replace the legacy fallback. Never ship this value to the browser.
+const SECRET = process.env.ADMIN_SECRET || 'fabvacay-admin-2026'
 const SLUGS = ['casa-grande', 'owl-and-hare', 'sierra-crest-haven', 'broadleaf']
 
 export async function GET(request: NextRequest) {
