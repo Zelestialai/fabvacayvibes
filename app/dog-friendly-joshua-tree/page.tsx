@@ -6,14 +6,14 @@ import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
   title: 'Dog-Friendly Joshua Tree Vacation Rentals',
-  description: 'Owl & Hare is a dog-friendly luxury desert compound in Joshua Tree, CA. Private gated property, pool, hot tub, sauna, and open desert space for dogs to roam. Max 2 dogs. 4 bedrooms, sleeps 10. 5 min to Joshua Tree National Park. Book direct from $700/night.',
+  description: 'Owl & Hare is a dog-friendly luxury desert compound in Joshua Tree, CA. Private gated property, pool, hot tub, sauna, and open desert space for dogs to roam. Max 2 dogs. 4 bedrooms, sleeps 12. 5 min to Joshua Tree National Park. Book direct from $700/night.',
   alternates: { canonical: 'https://fabvacayvibes.com/dog-friendly-joshua-tree' },
   openGraph: {
     type: 'website',
     url: 'https://fabvacayvibes.com/dog-friendly-joshua-tree',
     siteName: 'Fab Vacay Vibes',
     title: 'Dog-Friendly Joshua Tree Vacation Rentals',
-    description: 'Dog-friendly luxury desert compound in Joshua Tree. Gated, private, pool & open space. Max 2 dogs. Sleeps 10. Book direct from $700/night.',
+    description: 'Dog-friendly luxury desert compound in Joshua Tree. Gated, private, pool & open space. Max 2 dogs. Sleeps 12. Book direct from $700/night.',
   },
 }
 
@@ -28,7 +28,7 @@ const faqItems = [
   },
   {
     q: 'What is the best dog-friendly vacation rental in Joshua Tree?',
-    a: 'Owl & Hare is a 4-bedroom, 4-bathroom luxury compound that sleeps up to 10 guests and welcomes dogs (max 2). The gated compound gives dogs space to roam safely. It\'s 5 minutes from the West entrance of Joshua Tree National Park. From $700/night with direct booking.',
+    a: 'Owl & Hare is a 4-bedroom, 4-bathroom luxury compound that sleeps up to 12 guests and welcomes dogs (max 2). The gated compound gives dogs space to roam safely. It\'s 5 minutes from the West entrance of Joshua Tree National Park. From $700/night with direct booking.',
   },
   {
     q: 'How many dogs can I bring to the Joshua Tree rental?',
@@ -67,7 +67,7 @@ export default function DogFriendlyJoshuaTreePage() {
                 '@type': 'VacationRental',
                 name: 'Owl & Hare — Dog-Friendly Joshua Tree Luxury Compound',
                 url: 'https://fabvacayvibes.com/properties/owl-and-hare',
-                description: 'Dog-friendly luxury desert compound in Joshua Tree, CA. Private gated property with pool, hot tub, sauna, and open space. Max 2 dogs. Sleeps up to 10.',
+                description: 'Dog-friendly luxury desert compound in Joshua Tree, CA. Private gated property with pool, hot tub, sauna, and open space. Max 2 dogs. Sleeps up to 12.',
                 address: {
                   '@type': 'PostalAddress',
                   addressLocality: 'Joshua Tree',
@@ -146,7 +146,7 @@ export default function DogFriendlyJoshuaTreePage() {
               Owl &amp; Hare<br />Joshua Tree, CA
             </h2>
             <p style={{ fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.9, maxWidth: 680, marginBottom: 48 }}>
-              Two stand-alone homes on one private gated compound. 4 bedrooms, 4 bathrooms, sleeps up to 10. The gated property gives your dogs safe outdoor space while you use the pool, hot tub, sauna, cold plunge, gym, pickleball court, and more. 5 minutes to Joshua Tree National Park (note: dogs have limited trail access inside the park — they are allowed in developed areas on leash). Pet friendly (max 2 dogs).
+              Two stand-alone homes on one private gated compound. 4 bedrooms, 4 bathrooms, sleeps up to 12. The gated property gives your dogs safe outdoor space while you use the pool, hot tub, sauna, cold plunge, gym, pickleball court, and more. 5 minutes to Joshua Tree National Park (note: dogs have limited trail access inside the park — they are allowed in developed areas on leash). Pet friendly (max 2 dogs).
             </p>
             <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
               <Link href="/properties/owl-and-hare" style={{ display: 'inline-block', background: 'var(--orange)', color: 'var(--purple)', padding: '14px 28px', fontSize: 12, letterSpacing: '2.5px', textTransform: 'uppercase', fontWeight: 600, borderRadius: 2, textDecoration: 'none' }}>

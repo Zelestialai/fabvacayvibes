@@ -30,7 +30,7 @@ const properties = [
     name: 'Owl & Hare',
     location: 'Joshua Tree, CA',
     slug: 'owl-and-hare',
-    bedrooms: 4, bathrooms: 4, sleeps: 10,
+    bedrooms: 4, bathrooms: 4, sleeps: 12,
     price: '$700',
     desc: 'Desert wellness compound — pool, sauna, cold plunge, gym, pickleball & more. 5 min to Joshua Tree National Park.',
   },

@@ -6,14 +6,14 @@ import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
   title: 'Private Group Retreats in Joshua Tree',
-  description: 'Owl & Hare is a 4-bedroom, 4-bathroom luxury desert compound in Joshua Tree, CA — built for private group retreats. Private pool, hot tub, sauna, cold plunge, LED therapy room, gym, pickleball court, and more. Sleeps up to 10. Book direct from $700/night.',
+  description: 'Owl & Hare is a 4-bedroom, 4-bathroom luxury desert compound in Joshua Tree, CA — built for private group retreats. Private pool, hot tub, sauna, cold plunge, LED therapy room, gym, pickleball court, and more. Sleeps up to 12. Book direct from $700/night.',
   alternates: { canonical: 'https://fabvacayvibes.com/joshua-tree-group-retreats' },
   openGraph: {
     type: 'website',
     url: 'https://fabvacayvibes.com/joshua-tree-group-retreats',
     siteName: 'Fab Vacay Vibes',
     title: 'Private Group Retreats in Joshua Tree',
-    description: 'Luxury desert compound for private group retreats. Pool, sauna, cold plunge, gym, pickleball & more. Sleeps 10. 5 min to Joshua Tree National Park.',
+    description: 'Luxury desert compound for private group retreats. Pool, sauna, cold plunge, gym, pickleball & more. Sleeps 12. 5 min to Joshua Tree National Park.',
   },
 }
 
@@ -24,7 +24,7 @@ const faqItems = [
   },
   {
     q: 'How many people can stay at the Joshua Tree group retreat?',
-    a: 'Owl & Hare sleeps up to 10 guests across 4 bedrooms and 4 bathrooms. The property is located in Joshua Tree, CA.',
+    a: 'Owl & Hare sleeps up to 12 guests across 4 bedrooms and 4 bathrooms. The property is located in Joshua Tree, CA.',
   },
   {
     q: 'Does the Joshua Tree retreat have a pool?',
@@ -61,14 +61,14 @@ export default function JoshuaTreeGroupRetreatsPage() {
                 '@id': 'https://fabvacayvibes.com/joshua-tree-group-retreats',
                 url: 'https://fabvacayvibes.com/joshua-tree-group-retreats',
                 name: 'Private Group Retreats in Joshua Tree',
-                description: 'Luxury desert compound for private group retreats in Joshua Tree, CA. Sleeps up to 10.',
+                description: 'Luxury desert compound for private group retreats in Joshua Tree, CA. Sleeps up to 12.',
                 isPartOf: { '@type': 'WebSite', url: 'https://fabvacayvibes.com' },
               },
               {
                 '@type': 'VacationRental',
                 name: 'Owl & Hare — Joshua Tree Private Group Retreat',
                 url: 'https://fabvacayvibes.com/properties/owl-and-hare',
-                description: 'Two stand-alone homes on one gated desert compound. Private pool, hot tub, sauna, cold plunge, LED therapy room, gym, pickleball court & more. Sleeps up to 10. 5 minutes to Joshua Tree National Park.',
+                description: 'Two stand-alone homes on one gated desert compound. Private pool, hot tub, sauna, cold plunge, LED therapy room, gym, pickleball court & more. Sleeps up to 12. 5 minutes to Joshua Tree National Park.',
                 address: {
                   '@type': 'PostalAddress',
                   addressLocality: 'Joshua Tree',
@@ -127,7 +127,7 @@ export default function JoshuaTreeGroupRetreatsPage() {
       <section style={{ background: '#0d0620', padding: '60px 48px', borderBottom: '1px solid rgba(244,162,58,0.08)' }}>
         <div style={{ maxWidth: 900, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 40, textAlign: 'center' }}>
           {[
-            { stat: '10', label: 'Guests Max' },
+            { stat: '12', label: 'Guests Max' },
             { stat: '4 BR / 4 BA', label: 'Bedrooms & Baths' },
             { stat: '5 min', label: 'To National Park' },
             { stat: '$700+', label: 'Per Night (Direct)' },

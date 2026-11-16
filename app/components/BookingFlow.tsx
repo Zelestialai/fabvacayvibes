@@ -346,7 +346,7 @@ export default function BookingFlow({ propertySlug, propertyName, bookedDates: b
             <div>
               <label style={labelStyle}>Adults</label>
               <select value={adults} onChange={e => setAdults(+e.target.value)} style={inputStyle}>
-                {[1,2,3,4,5,6,7,8,9,10].map(n => <option key={n} value={n}>{n}</option>)}
+                {Array.from({ length: propertySlug === 'casa-grande' ? 16 : propertySlug === 'owl-and-hare' ? 12 : 10 }, (_, i) => i + 1).map(n => <option key={n} value={n}>{n}</option>)}
               </select>
             </div>
             <div>

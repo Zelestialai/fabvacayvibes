@@ -6,14 +6,14 @@ import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
   title: 'Large Group Vacation Rentals in California',
-  description: 'Two luxury California vacation rentals for large groups: Owl & Hare in Joshua Tree (4BR, sleeps 10) and Sierra Crest Haven near Yosemite (7BR, sleeps 16). Book direct and save up to 15%.',
+  description: 'Two luxury California vacation rentals for large groups: Owl & Hare in Joshua Tree (4BR, sleeps 12) and Sierra Crest Haven near Yosemite (7BR, sleeps 16). Book direct and save up to 15%.',
   alternates: { canonical: 'https://fabvacayvibes.com/large-group-vacation-rentals-california' },
   openGraph: {
     type: 'website',
     url: 'https://fabvacayvibes.com/large-group-vacation-rentals-california',
     siteName: 'Fab Vacay Vibes',
     title: 'Large Group Vacation Rentals in California',
-    description: 'Luxury California vacation rentals for large groups. Joshua Tree (sleeps 10) and near Yosemite (sleeps 16). Book direct from $700/night.',
+    description: 'Luxury California vacation rentals for large groups. Joshua Tree (sleeps 12) and near Yosemite (sleeps 16). Book direct from $700/night.',
   },
 }
 
@@ -25,7 +25,7 @@ const properties = [
     slug: 'owl-and-hare',
     bedrooms: 4,
     bathrooms: 4,
-    sleeps: 10,
+    sleeps: 12,
     price: '$700',
     highlight: 'Luxury Desert Wellness Retreat',
     description: 'Two stand-alone homes on a private gated compound. Private pool, hot tub, sauna, cold plunge, LED therapy room, gym, pickleball court, and more. 5 minutes to Joshua Tree National Park.',
@@ -56,11 +56,11 @@ const faqItems = [
   },
   {
     q: 'What California vacation rentals accommodate large groups in Joshua Tree?',
-    a: 'Owl & Hare in Joshua Tree, CA is a 4-bedroom, 4-bathroom luxury desert compound that sleeps up to 10 guests. It features two stand-alone homes on a private gated compound, a private pool, hot tub, sauna, cold plunge, gym, and pickleball court. 5 minutes from Joshua Tree National Park. From $700/night direct booking.',
+    a: 'Owl & Hare in Joshua Tree, CA is a 4-bedroom, 4-bathroom luxury desert compound that sleeps up to 12 guests. It features two stand-alone homes on a private gated compound, a private pool, hot tub, sauna, cold plunge, gym, and pickleball court. 5 minutes from Joshua Tree National Park. From $700/night direct booking.',
   },
   {
     q: 'Which is better for a large group — Joshua Tree or near Yosemite?',
-    a: 'It depends on what your group is looking for. Owl & Hare in Joshua Tree (sleeps 10) is ideal for groups prioritizing wellness amenities and desert landscape — it has a full spa setup with sauna, cold plunge, and LED therapy room, plus recreation options. Sierra Crest Haven near Yosemite (sleeps 16) is better for larger groups who want mountain scenery, access to Yosemite, and spaces to spread out in a 4,800 sq ft estate.',
+    a: 'It depends on what your group is looking for. Owl & Hare in Joshua Tree (sleeps 12) is ideal for groups prioritizing wellness amenities and desert landscape — it has a full spa setup with sauna, cold plunge, and LED therapy room, plus recreation options. Sierra Crest Haven near Yosemite (sleeps 16) is better for larger groups who want mountain scenery, access to Yosemite, and spaces to spread out in a 4,800 sq ft estate.',
   },
   {
     q: 'Can I save money booking directly instead of through Airbnb for a large group?',
@@ -115,7 +115,7 @@ export default function LargeGroupCaliforniaPage() {
       <section style={{ background: 'linear-gradient(135deg,#2D1B69 0%,#1a0d3d 60%,#0d1a10 100%)', padding: '160px 48px 100px', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
         <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 70% 80% at 50% 50%, rgba(244,162,58,0.07) 0%, transparent 70%)' }} />
         <div style={{ position: 'relative', zIndex: 1, maxWidth: 760, margin: '0 auto' }}>
-          <p style={{ fontSize: 10, letterSpacing: 5, textTransform: 'uppercase', color: 'var(--orange)', marginBottom: 20 }}>California · Sleeps 10–16</p>
+          <p style={{ fontSize: 10, letterSpacing: 5, textTransform: 'uppercase', color: 'var(--orange)', marginBottom: 20 }}>California · Sleeps 12–16</p>
           <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(40px,6vw,72px)', fontWeight: 300, color: 'white', lineHeight: 1.1, marginBottom: 24 }}>
             Large Group Vacation<br /><em style={{ color: 'var(--orange-warm)', fontStyle: 'italic' }}>Rentals in California</em>
           </h1>
@@ -213,7 +213,7 @@ export default function LargeGroupCaliforniaPage() {
               Both properties available for direct booking. Best Price Guarantee — we beat any price you find on Airbnb or VRBO.
             </p>
             <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-              <Link href="/properties/owl-and-hare" style={{ background: 'var(--orange)', color: 'var(--purple)', padding: '14px 28px', fontSize: 12, letterSpacing: '2.5px', textTransform: 'uppercase', fontWeight: 600, borderRadius: 2, textDecoration: 'none' }}>Joshua Tree (Sleeps 10)</Link>
+              <Link href="/properties/owl-and-hare" style={{ background: 'var(--orange)', color: 'var(--purple)', padding: '14px 28px', fontSize: 12, letterSpacing: '2.5px', textTransform: 'uppercase', fontWeight: 600, borderRadius: 2, textDecoration: 'none' }}>Joshua Tree (Sleeps 12)</Link>
               <Link href="/properties/sierra-crest-haven" style={{ border: '1px solid rgba(244,162,58,0.5)', color: 'var(--orange)', padding: '14px 28px', fontSize: 12, letterSpacing: '2.5px', textTransform: 'uppercase', fontWeight: 400, borderRadius: 2, textDecoration: 'none' }}>Near Yosemite (Sleeps 16)</Link>
             </div>
           </RevealOnScroll>

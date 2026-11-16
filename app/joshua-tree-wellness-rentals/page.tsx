@@ -6,14 +6,14 @@ import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
   title: 'Joshua Tree Wellness Vacation Rentals',
-  description: 'Owl & Hare is a luxury desert wellness retreat in Joshua Tree, CA with private pool, hot tub, sauna, cold plunge, LED therapy room, and gym. 4 bedrooms, sleeps up to 10. 5 minutes to Joshua Tree National Park. Book direct from $700/night.',
+  description: 'Owl & Hare is a luxury desert wellness retreat in Joshua Tree, CA with private pool, hot tub, sauna, cold plunge, LED therapy room, and gym. 4 bedrooms, sleeps up to 12. 5 minutes to Joshua Tree National Park. Book direct from $700/night.',
   alternates: { canonical: 'https://fabvacayvibes.com/joshua-tree-wellness-rentals' },
   openGraph: {
     type: 'website',
     url: 'https://fabvacayvibes.com/joshua-tree-wellness-rentals',
     siteName: 'Fab Vacay Vibes',
     title: 'Joshua Tree Wellness Vacation Rentals',
-    description: 'Luxury desert wellness retreat with pool, sauna, cold plunge & LED therapy room. Sleeps 10. 5 min to JTNP. Book direct from $700/night.',
+    description: 'Luxury desert wellness retreat with pool, sauna, cold plunge & LED therapy room. Sleeps 12. 5 min to JTNP. Book direct from $700/night.',
   },
 }
 
@@ -32,7 +32,7 @@ const faqItems = [
   },
   {
     q: 'How many guests can the Joshua Tree wellness rental accommodate?',
-    a: 'Owl & Hare sleeps up to 10 guests across 4 bedrooms and 4 bathrooms. The property consists of two stand-alone homes on one private gated compound in Joshua Tree, CA.',
+    a: 'Owl & Hare sleeps up to 12 guests across 4 bedrooms and 4 bathrooms. The property consists of two stand-alone homes on one private gated compound in Joshua Tree, CA.',
   },
   {
     q: 'How close is the Joshua Tree wellness rental to the national park?',
@@ -61,14 +61,14 @@ export default function JoshuaTreeWellnessPage() {
                 '@id': 'https://fabvacayvibes.com/joshua-tree-wellness-rentals',
                 url: 'https://fabvacayvibes.com/joshua-tree-wellness-rentals',
                 name: 'Joshua Tree Wellness Vacation Rentals',
-                description: 'Luxury desert wellness retreat with pool, sauna, cold plunge, LED therapy room, and gym. Sleeps up to 10.',
+                description: 'Luxury desert wellness retreat with pool, sauna, cold plunge, LED therapy room, and gym. Sleeps up to 12.',
                 isPartOf: { '@type': 'WebSite', url: 'https://fabvacayvibes.com' },
               },
               {
                 '@type': 'VacationRental',
                 name: 'Owl & Hare — Joshua Tree Desert Wellness Retreat',
                 url: 'https://fabvacayvibes.com/properties/owl-and-hare',
-                description: 'Two stand-alone homes on one gated desert compound in Joshua Tree, CA. Private pool, hot tub, sauna, cold plunge, LED therapy room, gym, and more. Sleeps up to 10.',
+                description: 'Two stand-alone homes on one gated desert compound in Joshua Tree, CA. Private pool, hot tub, sauna, cold plunge, LED therapy room, gym, and more. Sleeps up to 12.',
                 address: {
                   '@type': 'PostalAddress',
                   addressLocality: 'Joshua Tree',
@@ -162,7 +162,7 @@ export default function JoshuaTreeWellnessPage() {
               Owl &amp; Hare — Joshua Tree, CA
             </h2>
             <p style={{ fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.9, marginBottom: 48 }}>
-              Two stand-alone homes on one private gated compound. 4 bedrooms, 4 bathrooms, sleeps up to 10 guests. Pet friendly (max 2 dogs). 5 minutes to Joshua Tree National Park West entrance. 5 minutes to Downtown Joshua Tree. From $700/night — book direct and save up to 15%.
+              Two stand-alone homes on one private gated compound. 4 bedrooms, 4 bathrooms, sleeps up to 12 guests. Pet friendly (max 2 dogs). 5 minutes to Joshua Tree National Park West entrance. 5 minutes to Downtown Joshua Tree. From $700/night — book direct and save up to 15%.
             </p>
             <Link href="/properties/owl-and-hare" style={{ display: 'inline-block', background: 'var(--orange)', color: 'var(--purple)', padding: '16px 36px', fontSize: 12, letterSpacing: '2.5px', textTransform: 'uppercase', fontWeight: 600, borderRadius: 2, textDecoration: 'none' }}>
               Book Direct — Save Up to 15% →
