@@ -6,6 +6,7 @@ import { appendUtmToUrl } from '../lib/utm'
 interface BookingFlowProps {
   propertySlug: string
   propertyName: string
+  maxGuests?: number
   bookedDates: Set<string>
   initialDates?: {
     arrival?: string
@@ -57,7 +58,7 @@ const labelStyle = {
 const CAL_MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December']
 const CAL_DAYS = ['Su','Mo','Tu','We','Th','Fr','Sa']
 
-export default function BookingFlow({ propertySlug, propertyName, bookedDates: bookedDatesProp, initialDates }: BookingFlowProps) {
+export default function BookingFlow({ propertySlug, propertyName, maxGuests = 10, bookedDates: bookedDatesProp, initialDates }: BookingFlowProps) {
   const [step, setStep] = useState<Step>('dates')
   const [arrival, setArrival] = useState(initialDates?.arrival || '')
   const [departure, setDeparture] = useState(initialDates?.departure || '')
@@ -346,7 +347,7 @@ export default function BookingFlow({ propertySlug, propertyName, bookedDates: b
             <div>
               <label style={labelStyle}>Adults</label>
               <select value={adults} onChange={e => setAdults(+e.target.value)} style={inputStyle}>
-                {Array.from({ length: propertySlug === 'casa-grande' ? 16 : propertySlug === 'owl-and-hare' ? 12 : 10 }, (_, i) => i + 1).map(n => <option key={n} value={n}>{n}</option>)}
+                {Array.from({ length: maxGuests }, (_, i) => i + 1).map(n => <option key={n} value={n}>{n}</option>)}
               </select>
             </div>
             <div>

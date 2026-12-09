@@ -357,6 +357,7 @@ export default async function PropertyPage({ params, searchParams }: { params: P
             <BookingFlow
               propertySlug={property.slug}
               propertyName={property.name}
+              maxGuests={property.sleepsMax}
               bookedDates={bookedSet}
               initialDates={initialDates}
             />
