@@ -125,6 +125,8 @@ export const properties: Property[] = [
     highlights: ['Two Homes, One Private Compound', 'Pool · Hot Tub · Sauna · Cold Plunge', 'Pickleball · Mini Golf · Arcade · Gym', '5 min to Joshua Tree NP', 'Dog Friendly (max 2)'],
     photos: [
     'https://ffxdvjgwnh5dbwtv.public.blob.vercel-storage.com/images/owl-and-hare/8283ViaRecosaJoshuaTreeCa4_3_25--55.jpg',
+    '/images/owl-and-hare/barrel-sauna-desert-view.jpg',
+    '/images/owl-and-hare/barrel-sauna-cold-plunge.jpg',
     'https://ffxdvjgwnh5dbwtv.public.blob.vercel-storage.com/images/owl-and-hare/8283ViaRecosaJoshuaTreeCa4_3_25-4589.jpg',
     'https://ffxdvjgwnh5dbwtv.public.blob.vercel-storage.com/images/owl-and-hare/8283ViaRecosaJoshuaTreeCa4_3_25--2.jpg',
     'https://ffxdvjgwnh5dbwtv.public.blob.vercel-storage.com/images/owl-and-hare/8283ViaRecosaJoshuaTreeCa4_3_25--32.jpg',

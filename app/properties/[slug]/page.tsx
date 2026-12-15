@@ -185,7 +185,8 @@ export default async function PropertyPage({ params, searchParams }: { params: P
           name: property.name,
           description: mergedProperty.description,
           url: `https://fabvacayvibes.com/properties/${property.slug}`,
-          image: mergedProperty.photos?.slice(0, 5) || [mergedProperty.imageUrl],
+          // Photos served from /public are relative; structured data needs absolute URLs
+          image: (mergedProperty.photos?.slice(0, 5) || [mergedProperty.imageUrl]).map((p: string) => p.startsWith('/') ? `https://www.fabvacayvibes.com${p}` : p),
           telephone: '+17273869642',
           priceRange: `From $${property.pricePerNight.toLocaleString()}/night`,
           petsAllowed: property.petsAllowed ?? false,
