@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { trackBeginCheckout } from '../lib/analytics'
+import { trackMeta } from '../lib/meta-pixel'
 import { appendUtmToUrl } from '../lib/utm'
 
 interface BookingFlowProps {
@@ -229,6 +230,7 @@ export default function BookingFlow({ propertySlug, propertyName, maxGuests = 10
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Could not calculate quote')
       setQuote(data)
+      trackMeta('AddToCart', { slug: propertySlug, name: propertyName, value: data.pricing?.total })
       setStep('quote')
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Could not calculate quote. Please try different dates.')
@@ -489,6 +491,7 @@ export default function BookingFlow({ propertySlug, propertyName, maxGuests = 10
                 totalAmount,
                 nights: quote?.nights ?? 1,
               })
+              trackMeta('InitiateCheckout', { slug: propertySlug, name: propertyName, value: totalAmount })
               // OpenAI Ads — checkout_started standard event
               if (typeof window !== 'undefined' && typeof (window as unknown as { oaiq?: Function }).oaiq === 'function') {
                 const oaiq = (window as unknown as { oaiq: Function }).oaiq
@@ -567,6 +570,7 @@ export default function BookingFlow({ propertySlug, propertyName, maxGuests = 10
                           const res = await fetch('/api/inquiry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: propertySlug, firstName: inquiryForm.firstName, lastName: inquiryForm.lastName, email: inquiryForm.email, phone: inquiryForm.phone, arrival, departure, adults, children, pets, poolHeating: propertySlug === 'owl-and-hare' ? poolHeating : undefined, message: inquiryForm.message }) })
                           const data = await res.json()
                           if (!res.ok) throw new Error(data.error || 'Failed to send')
+                          trackMeta('Lead', { slug: propertySlug, name: propertyName })
                           setInquirySuccess(true)
                         } catch (e: unknown) { setInquiryError(e instanceof Error ? e.message : 'Failed to send. Please try again.') }
                         finally { setInquiryLoading(false) }

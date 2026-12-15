@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { trackGenerateLead } from '../lib/analytics'
+import { trackMeta } from '../lib/meta-pixel'
 
 interface InquiryFormProps {
   propertySlug: string
@@ -76,6 +77,7 @@ export default function InquiryForm({ propertySlug, propertyName, initialArrival
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Failed to send inquiry')
       trackGenerateLead({ propertySlug, propertyName })
+      trackMeta('Lead', { slug: propertySlug, name: propertyName })
       // OpenAI Ads — lead_created conversion event.
       // event_id must be unique per submission (not oppref, which is per ad-click).
       // A UUID generated here deduplicates this event if a server-side CAPI call is

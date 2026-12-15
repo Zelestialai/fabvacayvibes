@@ -2,9 +2,10 @@
 import { useEffect } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { trackPurchaseFromUrl } from '../lib/analytics'
+import { trackMeta } from '../lib/meta-pixel'
 
 /**
- * Fires GA4 + OpenAI Ads conversion events once on /booking-confirmed — only
+ * Fires GA4 + OpenAI Ads + Meta conversion events once on /booking-confirmed — only
  * when OwnerRez appends a booking_id to the redirect URL. A plain page load or
  * refresh without that param is a no-op, preventing duplicate conversion counting.
  *
@@ -22,6 +23,11 @@ export default function BookingConfirmedAnalytics() {
 
     // GA4 purchase event
     trackPurchaseFromUrl(bookingId, amount, currency)
+
+    // Meta Pixel — Purchase, deduplicated by booking ID
+    if (bookingId) {
+      trackMeta('Purchase', { value: amount ? parseFloat(amount) : undefined, currency }, bookingId)
+    }
 
     // OpenAI Ads — order_created conversion event
     if (bookingId && typeof window !== 'undefined' && typeof (window as unknown as { oaiq?: Function }).oaiq === 'function') {

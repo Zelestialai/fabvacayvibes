@@ -39,7 +39,7 @@ function saveConsent(value: 'granted' | 'denied') {
 }
 
 /**
- * Applies consent to GA4 and OpenAI pixel.
+ * Applies consent to GA4, the OpenAI pixel and the Meta Pixel.
  * Called both on initial load (from stored preference) and after user choice.
  */
 export function applyConsent(state: 'granted' | 'denied') {
@@ -58,6 +58,12 @@ export function applyConsent(state: 'granted' | 'denied') {
   if (typeof window !== 'undefined' && typeof (window as unknown as { oaiq?: Function }).oaiq === 'function') {
     const oaiq = (window as unknown as { oaiq: Function }).oaiq
     oaiq('consent', state === 'granted')
+  }
+
+  // Meta Pixel — events queued while revoked are sent once consent is granted
+  if (typeof window !== 'undefined' && typeof (window as unknown as { fbq?: (...args: unknown[]) => void }).fbq === 'function') {
+    const fbq = (window as unknown as { fbq: (...args: unknown[]) => void }).fbq
+    fbq('consent', state === 'granted' ? 'grant' : 'revoke')
   }
 }
 

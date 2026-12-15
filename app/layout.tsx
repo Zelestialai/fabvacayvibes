@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Script from 'next/script'
 import UtmCapture from './components/UtmCapture'
+import { META_PIXEL_ID } from './lib/meta-pixel'
 import CookieConsent from './components/CookieConsent'
 import './globals.css'
 
@@ -183,6 +184,21 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             if(_oaiqIsEuUk){oaiq('consent',false);}
             oaiq('init',{pixelId:'MWSrz3MmkXqKVrZTzNtaEM'});
             oaiq('measure','page_viewed',{type:'contents'});
+          ` }}
+        />
+        {/* Meta (Facebook + Instagram) Pixel. EU/UK visitors and browsers sending Global
+            Privacy Control start revoked; CookieConsent grants it if an EU/UK visitor accepts.
+            autoConfig is off so Meta does not collect button text or page metadata. */}
+        <Script
+          id="meta-pixel"
+          strategy="afterInteractive"
+          dangerouslySetInnerHTML={{ __html: `
+            !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+            var _fbqIsEuUk=(function(){try{var tz=Intl.DateTimeFormat().resolvedOptions().timeZone;return['Europe/','Atlantic/Reykjavik','Atlantic/Faroe'].some(function(p){return tz.indexOf(p)===0});}catch(e){return false;}})();
+            if(_fbqIsEuUk||navigator.globalPrivacyControl){fbq('consent','revoke');}
+            fbq('set','autoConfig',false,'${META_PIXEL_ID}');
+            fbq('init','${META_PIXEL_ID}');
+            fbq('track','PageView');
           ` }}
         />
         {/* Captures UTM params and OpenAI oppref on first landing */}
