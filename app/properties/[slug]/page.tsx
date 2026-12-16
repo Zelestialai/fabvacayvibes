@@ -93,6 +93,12 @@ async function getBookedDates(slug: string): Promise<string[]> {
   }
 }
 
+// Ad campaigns that promote specific dates. Visitors arriving with a matching
+// utm_campaign see those dates pre-selected, as long as they are still open.
+const CAMPAIGN_DATES: Record<string, { slug: string; arrival: string; departure: string; label: string }> = {
+  owl_hare_new_years_2027: { slug: 'owl-and-hare', arrival: '2026-12-31', departure: '2027-01-03', label: 'New Year’s: Dec 31 – Jan 3 is open' },
+}
+
 export default async function PropertyPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { slug } = await params
   const sp = await searchParams
@@ -110,6 +116,18 @@ export default async function PropertyPage({ params, searchParams }: { params: P
     getCustomDescription(slug),
     getSyncedData(slug),
   ])
+
+  let campaignLabel: string | undefined
+  const campaign = typeof sp.utm_campaign === 'string' ? CAMPAIGN_DATES[sp.utm_campaign] : undefined
+  if (campaign?.slug === slug && !initialDates.arrival && campaign.arrival >= new Date().toISOString().split('T')[0]) {
+    // An empty list means availability could not be loaded, so do not promise the dates
+    const nightsOpen = bookedDates.length > 0 && !Array.from(bookedDates).some(d => d >= campaign.arrival && d < campaign.departure)
+    if (nightsOpen) {
+      initialDates.arrival = campaign.arrival
+      initialDates.departure = campaign.departure
+      campaignLabel = campaign.label
+    }
+  }
 
   // Merge synced OwnerRez data with local property data (synced takes priority)
   // Photos: use OwnerRez CDN URLs if available (Option A), fall back to Vercel Blob (Option B)
@@ -264,6 +282,12 @@ export default async function PropertyPage({ params, searchParams }: { params: P
 
           {/* LEFT */}
           <div>
+            {campaignLabel && (
+              <a href="#booking" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 32, padding: '16px 20px', background: 'var(--orange)', color: 'var(--purple)', borderRadius: 4, textDecoration: 'none', fontSize: 15, fontWeight: 600 }}>
+                <span>{campaignLabel}</span>
+                <span style={{ fontSize: 12, letterSpacing: 2, textTransform: 'uppercase' }}>See your price ↓</span>
+              </a>
+            )}
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 32, paddingBottom: 32, borderBottom: '1px solid rgba(244,162,58,0.15)' }}>
               <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 42, color: 'var(--orange-warm)', fontWeight: 300 }}>
                 <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>from </span>${property.pricePerNight.toLocaleString()}
@@ -354,7 +378,7 @@ export default async function PropertyPage({ params, searchParams }: { params: P
           </div>
 
           {/* RIGHT: Booking Flow */}
-          <div id="booking" style={{ position: 'sticky', top: 100, alignSelf: 'start' }}>
+          <div id="booking" style={{ scrollMarginTop: 120, position: 'sticky', top: 100, alignSelf: 'start' }}>
             <BookingFlow
               propertySlug={property.slug}
               propertyName={property.name}
