@@ -111,3 +111,16 @@ select { background-color: rgba(253,246,236,0.05); color: var(--cream); }
   /* Other properties on property page */
   .other-props-layout { grid-template-columns: 1fr !important; }
 }
+
+/* Phone-only booking bar on property pages */
+.mobile-book-bar { display: none; }
+@media (max-width: 768px) {
+  .mobile-book-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 90;
+    padding: 10px 20px calc(10px + env(safe-area-inset-bottom));
+    background: #1E0F45; border-top: 1px solid rgba(244,162,58,0.35);
+  }
+  /* keep the end of the footer clear of the bar */
+  body:has(.mobile-book-bar) { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
+}

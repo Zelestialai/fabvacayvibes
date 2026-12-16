@@ -3,6 +3,7 @@ import Script from 'next/script'
 import { properties } from '../../lib/properties'
 import Nav from '../../components/Nav'
 import BookingFlow from '../../components/BookingFlow'
+import MobileBookBar from '../../components/MobileBookBar'
 import InquiryForm from '../../components/InquiryForm'
 import AvailabilityCalendar from '../../components/AvailabilityCalendar'
 import PhotoGallery from '../../components/PhotoGallery'
@@ -297,9 +298,9 @@ export default async function PropertyPage({ params, searchParams }: { params: P
                 <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>from </span>${property.pricePerNight.toLocaleString()}
               </span>
               <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>/ night</span>
-              <span style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--orange)', letterSpacing: 2, textTransform: 'uppercase', border: '1px solid rgba(244,162,58,0.3)', padding: '6px 14px', borderRadius: 2 }}>
+              <a href="#booking" style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--orange)', letterSpacing: 2, textTransform: 'uppercase', textDecoration: 'none', border: '1px solid rgba(244,162,58,0.3)', padding: '10px 14px', borderRadius: 2 }}>
                 Book Direct & Save
-              </span>
+              </a>
             </div>
 
             <p style={{ fontSize: 10, letterSpacing: 4, textTransform: 'uppercase', color: 'var(--orange)', marginBottom: 16 }}>About This Property</p>
@@ -398,6 +399,8 @@ export default async function PropertyPage({ params, searchParams }: { params: P
           </div>
         </div>
       </section>
+
+      <MobileBookBar pricePerNight={property.pricePerNight} />
 
       {/* OWL & HARE FAQ */}
       {property.slug === 'owl-and-hare' && (
