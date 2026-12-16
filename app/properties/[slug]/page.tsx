@@ -79,9 +79,13 @@ async function getCustomDescription(slug: string): Promise<string | null> {
 // Fetch booked dates server-side for initial render
 async function getBookedDates(slug: string): Promise<string[]> {
   try {
-    const baseUrl = process.env.VERCEL_URL
-      ? `https://${process.env.VERCEL_URL}`
-      : 'http://localhost:3000'
+    // VERCEL_URL is the per-deployment address, which does not return availability to
+    // server requests, so production uses the public domain.
+    const baseUrl = process.env.VERCEL_ENV === 'production'
+      ? 'https://www.fabvacayvibes.com'
+      : process.env.VERCEL_URL
+        ? `https://${process.env.VERCEL_URL}`
+        : 'http://localhost:3000'
     const res = await fetch(`${baseUrl}/api/availability?property=${slug}`, {
       next: { revalidate: 300 }
     })
