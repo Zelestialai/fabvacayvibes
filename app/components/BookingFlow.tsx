@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import { trackBeginCheckout } from '../lib/analytics'
 import { trackMeta } from '../lib/meta-pixel'
 import { appendUtmToUrl } from '../lib/utm'
+import { getBookingRules, todayIn, addDays } from '../lib/booking-rules'
 
 interface BookingFlowProps {
   propertySlug: string
@@ -59,12 +60,13 @@ const labelStyle = {
 const CAL_MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December']
 const CAL_DAYS = ['Su','Mo','Tu','We','Th','Fr','Sa']
 
-export default function BookingFlow({ propertySlug, propertyName, maxGuests = 10, bookedDates: bookedDatesProp, initialDates }: BookingFlowProps) {
+export default function BookingFlow({ propertySlug, propertyName, bookedDates: bookedDatesProp, initialDates }: BookingFlowProps) {
+  const rules = getBookingRules(propertySlug)
   const [step, setStep] = useState<Step>('dates')
   const [arrival, setArrival] = useState(initialDates?.arrival || '')
   const [departure, setDeparture] = useState(initialDates?.departure || '')
-  const [adults, setAdults] = useState(initialDates?.adults || 2)
-  const [children, setChildren] = useState(initialDates?.children || 0)
+  const [adults, setAdults] = useState(Math.min(initialDates?.adults || 2, rules.maxAdults, rules.maxGuests))
+  const [children, setChildren] = useState(Math.max(0, Math.min(initialDates?.children || 0, rules.maxChildren, rules.maxGuests - Math.min(initialDates?.adults || 2, rules.maxAdults, rules.maxGuests))))
   const [pets, setPets] = useState(0)
   const [poolHeating, setPoolHeating] = useState(false)
   const [quote, setQuote] = useState<Quote | null>(null)
@@ -92,7 +94,12 @@ export default function BookingFlow({ propertySlug, propertyName, maxGuests = 10
       .catch(() => {/* keep prop fallback */})
   }, [propertySlug])
 
-  const today = new Date().toISOString().split('T')[0]
+  // OwnerRez needs check-in at least one day ahead, in the home's own time zone
+  const today = todayIn(rules.timeZone)
+  const firstArrival = addDays(today, 1)
+  const [calNote, setCalNote] = useState('')
+  const nightsBetween = (a: string, d: string) => Math.round((Date.parse(d + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 86400000)
+  const maxChildrenNow = Math.max(0, Math.min(rules.maxChildren, rules.maxGuests - adults))
 
   // Listen for dates selected in the availability calendar
   useEffect(() => {
@@ -131,14 +138,33 @@ export default function BookingFlow({ propertySlug, propertyName, maxGuests = 10
     return false
   }
 
-  const handleCalDayClick = (dateStr: string) => {
-    if (dateStr < today || isDateBooked(dateStr)) return
-    if (!arrival || (arrival && departure)) {
-      setArrival(dateStr); setDeparture(''); setCalHovered(null); return
+  const canCheckIn = (dateStr: string) => dateStr >= firstArrival && !isDateBooked(dateStr)
+  // A checkout day only needs the nights before it to be free (another guest may arrive that day)
+  const canCheckOut = (dateStr: string) =>
+    !!arrival && !departure && dateStr > arrival && nightsBetween(arrival, dateStr) >= rules.minNights && !calRangeHasBooked(arrival, dateStr)
+
+  const startAt = (dateStr: string) => {
+    if (!canCheckIn(dateStr)) {
+      setCalNote(dateStr === today ? 'Check-in needs to be at least one day from today.' : '')
+      return
     }
-    if (dateStr <= arrival) { setArrival(dateStr); setDeparture(''); return }
-    if (calRangeHasBooked(arrival, dateStr)) { setArrival(dateStr); setDeparture(''); return }
-    setDeparture(dateStr); setCalHovered(null)
+    setArrival(dateStr); setDeparture(''); setCalHovered(null)
+    setCalNote(`Now pick your check-out date (${rules.minNights}-night minimum).`)
+  }
+
+  const handleCalDayClick = (dateStr: string) => {
+    setError('')
+    if (dateStr < today) return
+    if (!arrival || departure || dateStr <= arrival) { startAt(dateStr); return }
+    if (canCheckOut(dateStr)) { setDeparture(dateStr); setCalHovered(null); setCalNote(''); return }
+    if (nightsBetween(arrival, dateStr) < rules.minNights && !calRangeHasBooked(arrival, dateStr)) {
+      setCalNote(`This home has a ${rules.minNights}-night minimum stay. Please pick a later check-out date.`); return
+    }
+    if (calRangeHasBooked(arrival, dateStr)) {
+      // Range would cross a booked night: start over from the clicked day if possible
+      if (canCheckIn(dateStr)) startAt(dateStr)
+      else setCalNote('Some nights in between are already booked. Please pick dates that are all open.')
+    }
   }
 
   const calPrevMonth = () => setCalMonth(p => p.month === 0 ? { year: p.year - 1, month: 11 } : { year: p.year, month: p.month - 1 })
@@ -166,8 +192,9 @@ export default function BookingFlow({ propertySlug, propertyName, maxGuests = 10
           {cells.map((day, i) => {
             if (!day) return <div key={`e-${i}`} />
             const dateStr = calFmt(year, month, day)
-            const past = dateStr < today
-            const booked = isDateBooked(dateStr)
+            const past = dateStr < firstArrival && !(arrival && !departure && dateStr > arrival)
+            const checkoutOnly = isDateBooked(dateStr) && canCheckOut(dateStr)
+            const booked = isDateBooked(dateStr) && !checkoutOnly
             const isStart = dateStr === arrival
             const isEnd = dateStr === (calHovered || departure)
             const inRange = calIsInRange(dateStr)
@@ -199,7 +226,7 @@ export default function BookingFlow({ propertySlug, propertyName, maxGuests = 10
                 onClick={() => handleCalDayClick(dateStr)}
                 onMouseEnter={() => { if (arrival && !departure && selectable) setCalHovered(dateStr) }}
                 onMouseLeave={() => setCalHovered(null)}
-                title={booked ? 'Booked' : past ? 'Past' : 'Available'}
+                title={booked ? 'Booked' : checkoutOnly ? 'Check-out only' : past ? (dateStr === today ? 'Check-in needs to be at least one day ahead' : 'Past') : 'Available'}
                 style={{
                   aspectRatio: '1', display: 'flex', alignItems: 'center', justifyContent: 'center',
                   fontSize: 11, borderRadius, background: bg, color, border, textDecoration: textDec, cursor,
@@ -218,7 +245,10 @@ export default function BookingFlow({ propertySlug, propertyName, maxGuests = 10
   const fetchQuote = async () => {
     if (!arrival || !departure) { setError('Please select check-in and check-out dates'); return }
     if (arrival >= departure) { setError('Check-out must be after check-in'); return }
-    if (isDateBooked(arrival)) { setError('Check-in date is not available'); return }
+    if (arrival < firstArrival) { setError('Check-in needs to be at least one day from today.'); return }
+    if (isDateBooked(arrival) || calRangeHasBooked(arrival, departure)) { setError('Some of those nights are already booked. Please pick dates that are all open on the calendar.'); return }
+    if (nightsBetween(arrival, departure) < rules.minNights) { setError(`This home has a ${rules.minNights}-night minimum stay.`); return }
+    if (adults + children > rules.maxGuests) { setError(`This home sleeps up to ${rules.maxGuests} guests (adults and children together).`); return }
 
     setLoading(true)
     setError('')
@@ -228,12 +258,12 @@ export default function BookingFlow({ propertySlug, propertyName, maxGuests = 10
         `/api/quote?property=${propertySlug}&arrival=${arrival}&departure=${departure}&adults=${adults}&children=${children}&pets=${pets}${poolParam}`
       )
       const data = await res.json()
-      if (!res.ok) throw new Error(data.error || 'Could not calculate quote')
+      if (!res.ok) throw new Error(data.error || 'We couldn’t price those dates. Please try different dates, or send us a message and we’ll help.')
       setQuote(data)
       trackMeta('AddToCart', { slug: propertySlug, name: propertyName, value: data.pricing?.total })
       setStep('quote')
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : 'Could not calculate quote. Please try different dates.')
+      setError(e instanceof Error && e.message !== 'Failed to fetch' ? e.message : 'We couldn’t price those dates. Please try again, or send us a message and we’ll help.')
     } finally {
       setLoading(false)
     }
@@ -325,8 +355,11 @@ export default function BookingFlow({ propertySlug, propertyName, maxGuests = 10
                     {Math.round((new Date(departure).getTime() - new Date(arrival).getTime()) / 86400000)} nights
                   </div>
                 )}
-                <button onClick={() => { setArrival(''); setDeparture('') }} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 16, lineHeight: 1, padding: 0 }}>×</button>
+                <button onClick={() => { setArrival(''); setDeparture(''); setCalNote('') }} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 16, lineHeight: 1, padding: 0 }}>×</button>
               </div>
+            )}
+            {calNote && (
+              <p style={{ fontSize: 12, color: 'var(--orange-warm)', marginTop: 10 }}>{calNote}</p>
             )}
             {/* Legend */}
             <div style={{ display: 'flex', gap: 16, marginTop: 12, flexWrap: 'wrap' }}>
@@ -348,23 +381,27 @@ export default function BookingFlow({ propertySlug, propertyName, maxGuests = 10
           <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)', gap: 8 }}>
             <div>
               <label style={labelStyle}>Adults</label>
-              <select value={adults} onChange={e => setAdults(+e.target.value)} style={inputStyle}>
-                {Array.from({ length: maxGuests }, (_, i) => i + 1).map(n => <option key={n} value={n}>{n}</option>)}
+              <select value={adults} onChange={e => { const a = +e.target.value; setAdults(a); setChildren(c => Math.min(c, Math.max(0, Math.min(rules.maxChildren, rules.maxGuests - a)))) }} style={inputStyle}>
+                {Array.from({ length: Math.min(rules.maxAdults, rules.maxGuests) }, (_, i) => i + 1).map(n => <option key={n} value={n}>{n}</option>)}
               </select>
             </div>
             <div>
               <label style={labelStyle}>Children</label>
               <select value={children} onChange={e => setChildren(+e.target.value)} style={inputStyle}>
-                {[0,1,2,3,4,5,6].map(n => <option key={n} value={n}>{n}</option>)}
+                {Array.from({ length: maxChildrenNow + 1 }, (_, i) => i).map(n => <option key={n} value={n}>{n}</option>)}
               </select>
             </div>
             <div>
               <label style={labelStyle}>Pets</label>
-              <select value={pets} onChange={e => setPets(+e.target.value)} style={inputStyle}>
-                {[0,1,2].map(n => <option key={n} value={n}>{n}</option>)}
+              <select value={pets} onChange={e => setPets(+e.target.value)} style={inputStyle} disabled={rules.maxPets === 0}>
+                {Array.from({ length: rules.maxPets + 1 }, (_, i) => i).map(n => <option key={n} value={n}>{rules.maxPets === 0 ? 'None' : n}</option>)}
               </select>
             </div>
           </div>
+
+          <p style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: -8 }}>
+            Sleeps up to {rules.maxGuests} guests, adults and children together{rules.maxPets === 0 ? ' · no pets' : ` · up to ${rules.maxPets} pets`}
+          </p>
 
           {/* Pool Heating — Owl & Hare only */}
           {propertySlug === 'owl-and-hare' && (

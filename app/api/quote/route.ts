@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { friendlyQuoteError } from '../../lib/booking-rules'
 
 const PROPERTY_EXTERNAL_IDS: Record<string, string> = {
   'casa-grande':        'orp5b613a7x',
@@ -85,7 +86,7 @@ export async function GET(request: NextRequest) {
     if (!quoteRes.ok) {
       let err
       try { err = JSON.parse(quoteText) } catch { err = { message: quoteText.substring(0, 300) } }
-      return NextResponse.json({ error: err.message || 'Quote failed', details: err }, { status: 400 })
+      return NextResponse.json({ error: friendlyQuoteError(err), details: err }, { status: 400 })
     }
 
     const q = JSON.parse(quoteText)
@@ -203,7 +204,7 @@ export async function POST(request: NextRequest) {
     console.log('GuestId used:', guestData.Id || guestData.id)
     if (!quoteRes.ok) {
       let err; try { err = JSON.parse(quoteText) } catch { err = { message: quoteText.substring(0, 300) } }
-      return NextResponse.json({ error: 'Failed to create quote', details: err }, { status: 400 })
+      return NextResponse.json({ error: friendlyQuoteError(err), details: err }, { status: 400 })
     }
     const quoteData = JSON.parse(quoteText)
     const paymentUrl = quoteData.PaymentForm || quoteData.payment_form_url || quoteData.PaymentFormUrl || quoteData.paymentFormUrl
